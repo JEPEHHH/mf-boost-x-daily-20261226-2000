@@ -1,14 +1,24 @@
-// A working entry for a make.fun boost-posts bounty (Node 22, standard library only): it copies POSTS.json from the
-// repository root to /output/POSTS.json and exits 0, which is all the program has to do. The entry is the posts
-// themselves: posts of your own on X, all from one account, each quoting or replying directly to a different one of
-// make.fun's newest posts on x.com/makefunai, make.fun or @makefunai and your play code in each one's own words; the
-// house reads POSTS.json from the repository, and their reposts, quotes and likes from X. Nothing this program writes is scored.
-//
-// The POSTS.json this starter ships holds a placeholder address, so the house refuses it as it stands, before grading.
-// Replace it with your posts' addresses before you submit.
-//
-// Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand in for /bot and /output:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+/**
+ * make.fun boost-posts entry — program satu berkas, Node 22, hanya pustaka standar.
+ *
+ * Tugas program ini cuma satu: menyalin POSTS.json dari direktori yang ditunjuk
+ * MAKEFUN_BOT_DIR ke MAKEFUN_OUTPUT_DIR, lalu keluar dengan kode 0. Isi
+ * POSTS.json itulah yang dinilai house; apa yang dicetak program ini tidak
+ * dibaca saat penilaian.
+ *
+ * Aturan lingkungan (lihat README.md):
+ *   MAKEFUN_BOT_DIR      direktori tempat POSTS.json diambil (bawaan: /bot)
+ *   MAKEFUN_OUTPUT_DIR   direktori tempat POSTS.json disalin (bawaan: /output)
+ *
+ * Jalankan di luar container grader seperti:
+ *   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+ *
+ * Program wajib:
+ *   - deterministik (dua run menghasilkan byte yang sama),
+ *   - tidak berjejaring,
+ *   - tidak membaca jam,
+ *   - tidak menyentuh berkas di luar repo.
+ */
 
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,10 +26,16 @@ import { join } from 'node:path';
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Pastikan direktori tujuan ada sebelum menyalin (rekursif, aman bila sudah ada).
 mkdirSync(OUTPUT_DIR, { recursive: true });
+
 try {
+  // Salin POSTS.json dari direktori bot ke direktori output.
   copyFileSync(join(BOT_DIR, 'POSTS.json'), join(OUTPUT_DIR, 'POSTS.json'));
 } catch (err) {
-  console.error(`POSTS.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  // Keluar dengan kode bukan-nol bila salinan gagal — entri ini gagal sebelum dinilai.
+  console.error(
+    `Tidak dapat menyalin POSTS.json dari ${BOT_DIR} ke ${OUTPUT_DIR}: ${(err as Error).message}`
+  );
   process.exit(1);
 }
